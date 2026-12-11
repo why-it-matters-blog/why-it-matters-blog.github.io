@@ -64,6 +64,8 @@ def clean(a):
         'blocks': blocks,
         'faq': [{'q': str(f.get('q', '')).strip(), 'a': str(f.get('a', '')).strip()} for f in a.get('faq', []) if str(f.get('q', '')).strip()],
         'takeaway': str(a.get('takeaway', '')).strip(),
+        'client_link': str(a.get('client_link', '')).strip() if re.match(r'^https?://', str(a.get('client_link', '')).strip(), re.I) else '',
+        'client_link_text': str(a.get('client_link_text', '')).strip(),
     }
 
 # ---------- login ----------
@@ -174,6 +176,7 @@ def article_page(a):
         body.append('<h2>Frequently asked questions</h2>')
         body += [f'<details><summary>{inline(f["q"])}</summary><p>{inline(f["a"])}</p></details>' for f in a['faq']]
     if a['takeaway']: body.append(f'<div class="take">{inline(a["takeaway"])}</div>')
+    if a['client_link']: body.append(f'<p class="client-link"><a class="btn" href="{html.escape(a["client_link"], quote=True)}" target="_blank" rel="noopener">{html.escape(a["client_link_text"] or "Visit website")}</a></p>')
     meta = ' · '.join(x for x in [html.escape(a['category']), pretty(a['date'])] if x)
     fig = ''
     if safe_src(a['image']):
